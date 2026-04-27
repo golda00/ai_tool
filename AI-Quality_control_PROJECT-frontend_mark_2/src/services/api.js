@@ -1,5 +1,6 @@
 //const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-const API_BASE_URL = 'https://luxurious-fiction-backroom.ngrok-free.dev/api/v1';
+// This tells the app: "Use the Netlify variable if it exists, otherwise use this default"
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://luxurious-fiction-backroom.ngrok-free.dev/api/v1';;
 /**
  * Handle API responses globally
  */
