@@ -32,7 +32,7 @@ export const SessionProvider = ({ children }) => {
       value={{
         mapName, setMapName,
         screenshotFile, setScreenshotFile,
-        fiberFields, updateFiberField,
+        fiberFields, updateFiberField, setFiberFields,
       }}
     >
       {children}

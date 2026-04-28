@@ -43,10 +43,10 @@ function AppInner() {
 
   const renderContent = () => {
     switch (activeView) {
-      case 'intro':        return <IntroSection onStart={() => setActiveView('before')} />;
-      case 'before':       return <BeforeSection />;
-      case 'after':        return <AfterSection />;
-      case 'coax':         return <CoaxSection />;
+      case 'intro': return <IntroSection onStart={() => setActiveView('before')} />;
+      case 'before': return <BeforeSection />;
+      case 'after': return <AfterSection />;
+      case 'coax': return <CoaxSection />;
       case 'instructions': return <InstructionsSection />;
       case 'help': return (
         <div className="section-container animate-fade-in">

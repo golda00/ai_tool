@@ -35,8 +35,8 @@ export const Sidebar = ({ activeView, setActiveView }) => {
         <MapPinned size={28} className="text-accent" style={{ color: 'var(--accent-primary)' }} />
         <h1>NetMapper</h1>
       </div>
-      
-      <motion.nav 
+
+      <motion.nav
         className="sidebar-nav"
         variants={containerVariants}
         initial="hidden"
@@ -44,7 +44,7 @@ export const Sidebar = ({ activeView, setActiveView }) => {
       >
         {menuItems.map((item, index) => {
           const isActive = activeView === item.id;
-          
+
           return (
             <React.Fragment key={item.id}>
               {item.id === 'instructions' && <div className="sidebar-divider"></div>}

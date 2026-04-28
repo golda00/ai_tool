@@ -1,5 +1,6 @@
-const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
-
+//const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1';
+// This tells the app: "Use the Netlify variable if it exists, otherwise use this default"
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'https://luxurious-fiction-backroom.ngrok-free.dev/api/v1';
 /**
  * Handle API responses globally
  */
@@ -27,6 +28,7 @@ const handleResponse = async (response) => {
 export const submitCoaxBeforeJob = async (formData) => {
   const response = await fetch(`${API_BASE_URL}/jobs/coax-before`, {
     method: 'POST',
+    headers: { 'ngrok-skip-browser-warning': 'true', 'Bypass-Tunnel-Reminder': 'true' },
     body: formData,
   });
   return handleResponse(response);
@@ -39,6 +41,7 @@ export const submitCoaxBeforeJob = async (formData) => {
 export const submitJob = async (formData) => {
   const response = await fetch(`${API_BASE_URL}/jobs`, {
     method: 'POST',
+    headers: { 'ngrok-skip-browser-warning': 'true', 'Bypass-Tunnel-Reminder': 'true' },
     body: formData,
   });
   return handleResponse(response);
@@ -51,6 +54,7 @@ export const submitJob = async (formData) => {
 export const submitFiberOverviewJob = async (formData) => {
   const response = await fetch(`${API_BASE_URL}/jobs/fiber-overview`, {
     method: 'POST',
+    headers: { 'ngrok-skip-browser-warning': 'true', 'Bypass-Tunnel-Reminder': 'true' },
     body: formData,
   });
   return handleResponse(response);
@@ -63,6 +67,7 @@ export const submitFiberOverviewJob = async (formData) => {
 export const submitFiberBeforeJob = async (formData) => {
   const response = await fetch(`${API_BASE_URL}/jobs/fiber-overview-before`, {
     method: 'POST',
+    headers: { 'ngrok-skip-browser-warning': 'true', 'Bypass-Tunnel-Reminder': 'true' },
     body: formData,
   });
   return handleResponse(response);
@@ -75,6 +80,7 @@ export const submitFiberBeforeJob = async (formData) => {
 export const submitFiberAfterJob = async (formData) => {
   const response = await fetch(`${API_BASE_URL}/jobs/fiber-after`, {
     method: 'POST',
+    headers: { 'ngrok-skip-browser-warning': 'true', 'Bypass-Tunnel-Reminder': 'true' },
     body: formData,
   });
   return handleResponse(response);
@@ -87,7 +93,11 @@ export const submitFiberAfterJob = async (formData) => {
 export const getJobStatus = async (jobId, token) => {
   const response = await fetch(`${API_BASE_URL}/jobs/${jobId}`, {
     method: 'GET',
-    headers: { 'X-Job-Token': token },
+    headers: {
+      'X-Job-Token': token,
+      'ngrok-skip-browser-warning': 'true',
+      'Bypass-Tunnel-Reminder': 'true'
+    },
   });
   return handleResponse(response);
 };
@@ -99,7 +109,11 @@ export const getJobStatus = async (jobId, token) => {
 export const getJobResult = async (jobId, token) => {
   const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/result`, {
     method: 'GET',
-    headers: { 'X-Job-Token': token },
+    headers: {
+      'X-Job-Token': token,
+      'ngrok-skip-browser-warning': 'true',
+      'Bypass-Tunnel-Reminder': 'true'
+    },
   });
   return handleResponse(response);
 };
@@ -114,11 +128,15 @@ export const getJobResult = async (jobId, token) => {
 export const downloadJobFile = async (jobId, token) => {
   const response = await fetch(`${API_BASE_URL}/jobs/${jobId}/download`, {
     method: 'GET',
-    headers: { 'X-Job-Token': token },
+    headers: {
+      'X-Job-Token': token,
+      'ngrok-skip-browser-warning': 'true',
+      'Bypass-Tunnel-Reminder': 'true'
+    },
   });
   if (!response.ok) {
     let msg = 'Download failed';
-    try { const d = await response.json(); msg = d.detail || msg; } catch {}
+    try { const d = await response.json(); msg = d.detail || msg; } catch { }
     throw new Error(msg);
   }
   return response; // caller does: const blob = await response.blob()
@@ -144,7 +162,7 @@ export const triggerDownload = async (jobId, token, filename) => {
     try {
       document.body.removeChild(a);
       URL.revokeObjectURL(url);
-    } catch {}
+    } catch { }
   }, 10000); // Give browser 10 whole seconds to start saving
 };
 
@@ -158,6 +176,8 @@ export const postJobAction = async (jobId, token, action, overrides = null) => {
     headers: {
       'Content-Type': 'application/json',
       'X-Job-Token': token,
+      'ngrok-skip-browser-warning': 'true',
+      'Bypass-Tunnel-Reminder': 'true'
     },
     body: JSON.stringify({ action, overrides }),
   });

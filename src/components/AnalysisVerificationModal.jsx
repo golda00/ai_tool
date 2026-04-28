@@ -14,6 +14,9 @@ import { postJobAction } from '../services/api';
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace('/api/v1', '') || 'http://localhost:8000';
 
+// Helper to construct tile URLs and handle Localtunnel bypass
+const getTileUrl = (jobId, type, idx) => `${API_BASE}/outputs/${jobId}/tiles/${type}/${type}_${idx}.png`;
+
 export const AnalysisVerificationModal = ({
   jobId,
   jobToken,
@@ -91,8 +94,8 @@ export const AnalysisVerificationModal = ({
               </h2>
               <p className="text-slate-400 text-sm">
                 {isDPIStage 
-                   ? 'Verify the resolution before starting full analysis.' 
-                   : 'Manual confirmation required for Power Blocks or Warnings.'}
+                   ? 'Verify the resolution. If images are blank, open the API link in a new tab to bypass security.' 
+                   : 'Verify flagged items. Use the "Open in New Tab" link if images don\'t load.'}
               </p>
             </div>
           </div>
@@ -121,14 +124,16 @@ export const AnalysisVerificationModal = ({
                   <div className="relative group aspect-square rounded-2xl overflow-hidden border border-slate-700 bg-black flex flex-col">
                     <div className="flex-1 overflow-hidden grid grid-cols-2 h-full">
                        <img 
-                          src={`${API_BASE}/outputs/${jobId}/tiles/before/before_${idx}.png`} 
+                          src={getTileUrl(jobId, 'before', idx)} 
                           alt="Before" 
                           className="w-full h-full object-cover border-r border-slate-800"
+                          onError={(e) => { e.target.style.display='none'; }}
                        />
                        <img 
-                          src={`${API_BASE}/outputs/${jobId}/tiles/after/after_${idx}.png`} 
+                          src={getTileUrl(jobId, 'after', idx)} 
                           alt="After" 
                           className="w-full h-full object-cover"
+                          onError={(e) => { e.target.style.display='none'; }}
                        />
                     </div>
                   </div>
@@ -157,10 +162,13 @@ export const AnalysisVerificationModal = ({
                   <div key={tileIdx} className={`bg-slate-800/50 border border-slate-700 rounded-2xl p-4 flex flex-col md:flex-row gap-6 transition-opacity ${isRemoved(tileIdx) ? 'opacity-40 grayscale' : ''}`}>
                     <div className="w-full md:w-48 aspect-square rounded-xl overflow-hidden border border-slate-600 bg-black flex-shrink-0">
                        <img 
-                          src={`${API_BASE}/outputs/${jobId}/tiles/after/after_${tileIdx}.png`} 
+                          src={getTileUrl(jobId, 'after', tileIdx)}
                           alt="Flagged Frame" 
                           className="w-full h-full object-cover"
                        />
+                       <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 opacity-0 hover:opacity-100 transition-opacity">
+                          <a href={getTileUrl(jobId, 'after', tileIdx)} target="_blank" rel="noreferrer" className="text-[10px] bg-blue-600 text-white px-2 py-1 rounded">Open in New Tab</a>
+                       </div>
                     </div>
                     <div className="flex-1 flex flex-col justify-center gap-4">
                        <div className="flex items-center justify-between">

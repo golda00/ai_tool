@@ -58,7 +58,7 @@ export const BeforeSection = () => {
         jobId:    res.job_id,
         jobToken: res.job_token,
         title:    'Processing Fiber Map',
-        filename: `fiber before_${mapName || res.job_id.slice(0, 8)}.pdf`,
+        filename: `${mapName ? mapName.toUpperCase() : (nodeName || 'MAP')}_BEFORE_FIBER.pdf`,
       });
     } catch (err) {
       alert('Failed to submit Fiber job: ' + err.message);
@@ -86,7 +86,7 @@ export const BeforeSection = () => {
         jobId:    res.job_id,
         jobToken: res.job_token,
         title:    'Processing Coax Map',
-        filename: `coax before_${mapName || res.job_id.slice(0, 8)}.pdf`,
+        filename: `${mapName ? mapName.toUpperCase() : (nodeName || 'MAP')}_BEFORE_COAX.pdf`,
       });
     } catch (err) {
       alert('Failed to submit Coax job: ' + err.message);

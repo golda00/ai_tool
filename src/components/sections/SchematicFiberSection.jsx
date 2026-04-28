@@ -48,7 +48,7 @@ export const SchematicFiberSection = ({ fields = {}, onFieldChange }) => {
       jobId:     res.job_id,
       jobToken:  res.job_token,
       title:     `Processing Schematic ${mapLabel}`,
-      filename:  `fiber schematic ${mapLabel}_${mapName || res.job_id.slice(0, 8)}.pdf`,
+      filename:  `${mapName ? mapName.toUpperCase() : (nodeName || 'MAP')}_SCHEMATIC_FIBER_${mapLabel.replace(' ','')}.pdf`,
       remaining, // array of { pdf, label } still to process
     });
   }, [prismId, nodeName, instance, screenshotFile]);

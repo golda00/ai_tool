@@ -388,6 +388,34 @@ export const AnalysisProgressModal = ({
                 </motion.div>
               )}
             </AnimatePresence>
+
+            {/* Always-visible Cancel button while job is running */}
+            {!isDone && !isFailed && (
+              <div style={{ marginTop: '1.5rem', display: 'flex', justifyContent: 'center' }}>
+                <button
+                  onClick={() => {
+                    if (window.confirm('Close this window? The job will continue running in the background. You can reopen this page without losing your data.')) {
+                      if (pollerRef.current) clearInterval(pollerRef.current);
+                      onClose();
+                    }
+                  }}
+                  style={{
+                    padding: '0.65rem 2rem',
+                    backgroundColor: 'transparent',
+                    color: 'var(--text-muted)',
+                    border: '1px solid var(--border-color)',
+                    borderRadius: 'var(--radius-md)',
+                    fontWeight: 600, cursor: 'pointer',
+                    fontSize: '0.85rem',
+                    transition: 'all 0.2s ease',
+                  }}
+                  onMouseEnter={e => { e.target.style.borderColor = 'var(--text-muted)'; e.target.style.color = 'var(--text-primary)'; }}
+                  onMouseLeave={e => { e.target.style.borderColor = 'var(--border-color)'; e.target.style.color = 'var(--text-muted)'; }}
+                >
+                  Dismiss
+                </button>
+              </div>
+            )}
           </div>
         </motion.div>
       </motion.div>

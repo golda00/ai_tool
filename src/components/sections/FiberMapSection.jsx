@@ -17,6 +17,7 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
   const [showProgress, setShowProgress] = useState(false);
   const [pdfFile, setPdfFile] = useState(null);
   const [dpi, setDpi] = useState(50);
+  const [includeMux, setIncludeMux] = useState(true);
   const [jobId, setJobId] = useState(null);
   const [jobToken, setJobToken] = useState(null);
   const [isAnalysing, setIsAnalysing] = useState(false);
@@ -53,6 +54,7 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
       formData.append('hub', hub);
       formData.append('port_panel', portPanel);
       formData.append('dpi', dpi);
+      formData.append('include_mux', includeMux);
       
       const result = await submitFiberAfterJob(formData);
       setJobId(result.job_id);
@@ -68,7 +70,7 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
   const handleDownload = async () => {
     if (!jobId || !jobToken) return;
     try {
-      const filename = `FiberAfter_${mapName || prismId || 'Map'}.pdf`;
+      const filename = `${mapName || prismId || 'Map'}_FIBER_AFTER.pdf`;
       await triggerDownload(jobId, jobToken, filename);
     } catch (err) {
       alert('Download failed: ' + err.message);
@@ -103,6 +105,23 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
               <h3 style={{ fontWeight: 600, margin: 0 }}>Map Details</h3>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', flex: 1 }}>
+
+              {/* Multi-value hint */}
+              <div style={{
+                display: 'flex', alignItems: 'flex-start', gap: '0.5rem',
+                padding: '0.6rem 0.85rem',
+                backgroundColor: 'rgba(79,70,229,0.07)',
+                border: '1px solid rgba(79,70,229,0.2)',
+                borderRadius: 'var(--radius-sm)',
+              }}>
+                <Info size={14} style={{ color: 'var(--accent-primary)', flexShrink: 0, marginTop: '2px' }} />
+                <span style={{ fontSize: '0.78rem', color: 'var(--accent-primary)', lineHeight: 1.5 }}>
+                  Multiple IDs or names can be entered in the same field,
+                  separated by an <strong>underscore ( _ )</strong>.
+                  &nbsp;e.g. <code style={{ backgroundColor: 'rgba(79,70,229,0.12)', padding: '0 4px', borderRadius: 3 }}>ID1_ID2</code>
+                </span>
+              </div>
+
               <Input
                 label="Prism ID"
                 placeholder="Enter Prism ID"
@@ -217,6 +236,54 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
                     </motion.div>
                  </AnimatePresence>
               </motion.div>
+
+              {/* MUX Location Callout Toggle */}
+              <div style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-color)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+                  <h4 style={{ fontWeight: 600, margin: 0, fontSize: '0.9rem', color: 'var(--text-primary)' }}>Include MUX Location Callout?</h4>
+                </div>
+                <div style={{
+                  display: 'flex',
+                  backgroundColor: 'var(--bg-secondary)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '0.25rem',
+                  border: '1px solid var(--border-color)',
+                }}>
+                  {[{ label: 'Yes', val: true }, { label: 'No', val: false }].map(({ label, val }) => (
+                    <button
+                      key={label}
+                      onClick={() => setIncludeMux(val)}
+                      style={{
+                        flex: 1, padding: '0.55rem', border: 'none',
+                        borderRadius: 'var(--radius-sm)',
+                        fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer',
+                        backgroundColor: includeMux === val
+                          ? (val ? 'var(--accent-primary)' : '#ef4444')
+                          : 'transparent',
+                        color: includeMux === val ? '#ffffff' : 'var(--text-secondary)',
+                        boxShadow: includeMux === val ? 'var(--shadow-md)' : 'none',
+                        transition: 'all 0.2s ease',
+                      }}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                <div style={{
+                  marginTop: '0.6rem',
+                  fontSize: '0.78rem',
+                  color: includeMux ? 'var(--accent-primary)' : '#ef4444',
+                  fontWeight: 500,
+                  padding: '0.5rem 0.75rem',
+                  backgroundColor: includeMux ? 'rgba(79,70,229,0.07)' : 'rgba(239,68,68,0.07)',
+                  borderRadius: 'var(--radius-sm)',
+                  border: `1px solid ${includeMux ? 'rgba(79,70,229,0.2)' : 'rgba(239,68,68,0.2)'}`,
+                }}>
+                  {includeMux
+                    ? '✅ MUX LOCATION callout will appear on the annotated PDF.'
+                    : '🚫 MUX LOCATION callout will be excluded from the final PDF.'}
+                </div>
+              </div>
             </Card>
 
           {/* Map PDF Upload */}
@@ -273,7 +340,7 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
           jobId={jobId}
           jobToken={jobToken}
           title="Analysing Fiber Map"
-          filename={`fiber after_${mapName || (jobId ? jobId.slice(0, 8) : 'result')}.pdf`}
+          filename={`${mapName ? mapName.toUpperCase() : (fiberFields.nodeName || 'MAP')}_AFTER_FIBER.pdf`}
           onClose={() => {
             setShowProgress(false);
             setIsAnalysing(false);

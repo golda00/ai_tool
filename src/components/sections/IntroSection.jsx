@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { motion } from 'framer-motion';
-import { Upload, Info, FileImage, CheckCircle, X } from 'lucide-react';
+import { Upload, Info, FileImage, CheckCircle, X, AlertTriangle } from 'lucide-react';
 import { Card } from '../ui/Card';
 import { Input } from '../ui/Input';
 import { Button } from '../ui/Button';
@@ -8,59 +8,94 @@ import { useSession } from '../../context/SessionContext';
 import './sections.css';
 
 export const IntroSection = ({ onStart }) => {
-  const { mapName, setMapName, screenshotFile, setScreenshotFile } = useSession();
-  const screenshotRef = useRef(null);
+    const { mapName, setMapName, screenshotFile, setScreenshotFile, setFiberFields } = useSession();
+    const screenshotRef = useRef(null);
 
-  const handleScreenshotChange = (e) => {
-    const file = e.target.files?.[0];
-    if (file) setScreenshotFile(file);
-  };
+    const handleMapNameChange = (e) => {
+      setMapName(e.target.value);
+      // Clear data from other tabs when map name changes
+      setFiberFields({ prismId: '', nodeName: '', instance: '' });
+      // If we also want to clear screenshot when map name changes:
+      // setScreenshotFile(null); // Optional: left commented to allow typing without wiping the screenshot immediately
+    };
 
-  const clearScreenshot = (e) => {
-    e.stopPropagation();
-    setScreenshotFile(null);
-    if (screenshotRef.current) screenshotRef.current.value = '';
-  };
+    const handleScreenshotChange = (e) => {
+      const file = e.target.files?.[0];
+      if (file) setScreenshotFile(file);
+    };
 
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: { staggerChildren: 0.15, delayChildren: 0.1 }
-    }
-  };
+    const clearScreenshot = (e) => {
+      e.stopPropagation();
+      setScreenshotFile(null);
+      if (screenshotRef.current) screenshotRef.current.value = '';
+    };
 
-  const itemVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 260, damping: 20 } }
-  };
+    const containerVariants = {
+      hidden: { opacity: 0 },
+      visible: {
+        opacity: 1,
+        transition: { staggerChildren: 0.15, delayChildren: 0.1 }
+      }
+    };
 
-  return (
-    <motion.div
-      className="section-container"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      <motion.div className="section-header" variants={itemVariants}>
-        <h2 className="section-title" style={{ fontSize: '2rem' }}>
-          {mapName.trim() ? `Map: ${mapName.trim()}` : 'Welcome'}
-        </h2>
-        <p className="section-subtitle">Start by initializing a new map analysis session.</p>
-      </motion.div>
+    const itemVariants = {
+      hidden: { opacity: 0, y: 20 },
+      visible: { opacity: 1, y: 0, transition: { type: 'spring', stiffness: 260, damping: 20 } }
+    };
 
-      <div className="grid grid-cols-2 gap-6" style={{ gridTemplateColumns: '1fr 1fr' }}>
-        <motion.div className="flex-col gap-4" style={{ display: 'flex' }} variants={itemVariants}>
-          <Card>
-            <h3 className="mb-4" style={{ marginBottom: '1rem', fontWeight: 600 }}>Session Details</h3>
+    return (
+      <motion.div
+        className="section-container"
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        <motion.div className="section-header" variants={itemVariants}>
+          <h2 className="section-title" style={{ fontSize: '2rem' }}>
+            {mapName.trim() ? `Map: ${mapName.trim()}` : 'Welcome'}
+          </h2>
+          <p className="section-subtitle">Start by initializing a new map analysis session.</p>
+        </motion.div>
 
-            {/* Map Name — saved to global session */}
-            <Input
-              label="Map Name"
-              placeholder="e.g., OJAI4135678"
-              value={mapName}
-              onChange={(e) => setMapName(e.target.value)}
-            />
+        {/* ⚠️ Map Quality Warning Banner */}
+        <motion.div
+          variants={itemVariants}
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '1rem',
+            padding: '1rem 1.25rem',
+            backgroundColor: 'rgba(245,158,11,0.09)',
+            border: '1.5px solid rgba(245,158,11,0.45)',
+            borderRadius: 'var(--radius-md)',
+            marginBottom: '0.5rem',
+          }}
+        >
+          <AlertTriangle size={22} style={{ color: '#f59e0b', flexShrink: 0, marginTop: '2px' }} />
+          <div>
+            <div style={{ fontWeight: 700, color: '#92400e', fontSize: '0.95rem', marginBottom: '0.35rem' }}>
+              Map Quality Reminder
+            </div>
+            <div style={{ fontSize: '0.85rem', color: '#b45309', lineHeight: 1.6 }}>
+              For best detection results, please ensure that <strong>equipment name labels and text callouts
+              do not cover or overlap the symbols</strong> (nodes, splice cans, amplifiers, taps) in your map PDF.
+              Symbols that are partially hidden by overlapping text may be missed or misclassified by the AI engine.
+            </div>
+          </div>
+        </motion.div>
+
+        <div className="grid grid-cols-2 gap-6" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <motion.div className="flex-col gap-4" style={{ display: 'flex' }} variants={itemVariants}>
+            <Card>
+              <h3 className="mb-4" style={{ marginBottom: '1rem', fontWeight: 600 }}>Session Details</h3>
+
+              {/* Map Name — saved to global session */}
+              <Input
+                label="Map Name"
+                placeholder="e.g., OJAI4135678"
+                value={mapName}
+                onChange={handleMapNameChange}
+              />
 
             {/* Screenshot upload — real file input */}
             <div className="mt-4" style={{ marginTop: '1.5rem' }}>
@@ -146,7 +181,8 @@ export const IntroSection = ({ onStart }) => {
                 "Ensure the map is clearly visible and within the supported resolution boundaries.",
                 "Before and After maps must correspond to the exact same geographical boundaries for accurate analysis.",
                 "Use the specific Fiber/Coax tabs depending on the network infrastructure type.",
-                "Review generated alerts carefully before exporting the final approved analytical map."
+                "Review generated alerts carefully before exporting the final approved analytical map.",
+                "⚠️ Keep equipment name labels away from symbols — text overlapping a node, splice can, or amplifier may block accurate AI detection."
               ].map((text, i) => (
                 <motion.li
                   key={i}
