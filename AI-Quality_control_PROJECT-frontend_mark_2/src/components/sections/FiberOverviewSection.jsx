@@ -181,7 +181,7 @@ export const FiberOverviewSection = ({ fields = {}, onFieldChange }) => {
           jobId={jobId}
           jobToken={jobToken}
           title="Processing Fiber Overview Map"
-          filename={`${mapName ? mapName.toUpperCase() : (fiberFields.nodeName || 'MAP')}_OVERVIEW_FIBER.pdf`}
+          filename={`${mapName ? mapName.toUpperCase() : (nodeName || 'MAP')}_OVERVIEW_FIBER.pdf`}
           onClose={() => { setShowProgress(false); setJobId(null); setJobToken(null); }}
           onComplete={() => { setShowProgress(false); setJobId(null); setJobToken(null); }}
         />
