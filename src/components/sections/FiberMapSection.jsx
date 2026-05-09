@@ -21,7 +21,7 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
   const [jobId, setJobId] = useState(null);
   const [jobToken, setJobToken] = useState(null);
   const [isAnalysing, setIsAnalysing] = useState(false);
-  
+
   const fileRef = useRef(null);
 
   const handleChange = (key) => (e) => {
@@ -38,10 +38,10 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
       alert('Please upload a PDF map file first!');
       return;
     }
-    
+
     setIsAnalysing(true);
     setShowProgress(true);
-    
+
     try {
       const formData = new FormData();
       formData.append('file', pdfFile);
@@ -55,7 +55,7 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
       formData.append('port_panel', portPanel);
       formData.append('dpi', dpi);
       formData.append('include_mux', includeMux);
-      
+
       const result = await submitFiberAfterJob(formData);
       setJobId(result.job_id);
       setJobToken(result.job_token);
@@ -82,15 +82,15 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
   const itemVariants = { hidden: { opacity: 0, y: 10 }, visible: { opacity: 1, y: 0 } };
 
   return (
-    <motion.div 
-      variants={containerVariants} 
+    <motion.div
+      variants={containerVariants}
       initial="hidden" animate="visible"
       style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}
     >
       <motion.div variants={itemVariants}>
         <h2 style={{ fontSize: '1.75rem', fontWeight: 600, color: 'var(--text-primary)' }}>Detail Fiber Map Analysis</h2>
         <p style={{ color: 'var(--text-secondary)', marginTop: '0.25rem' }}>
-           Interactive AI analysis with human-in-the-loop verification. <strong>Editable callouts supported.</strong>
+          Interactive AI analysis with human-in-the-loop verification. <strong>Editable callouts supported.</strong>
         </p>
       </motion.div>
 
@@ -172,119 +172,119 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
 
         {/* Right Side: DPI & Map Upload */}
         <motion.div variants={itemVariants} style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          
-           {/* DPI Selection — Redesigned to match Coax Section style */}
-           <Card style={{ padding: '1.5rem' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
-                <CheckCircle size={18} className="text-accent" />
-                <h3 style={{ fontWeight: 600, margin: 0, fontSize: '0.95rem' }}>Analysis Precision (DPI)</h3>
+
+          {/* DPI Selection — Redesigned to match Coax Section style */}
+          <Card style={{ padding: '1.5rem' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '1rem' }}>
+              <CheckCircle size={18} className="text-accent" />
+              <h3 style={{ fontWeight: 600, margin: 0, fontSize: '0.95rem' }}>Analysis Precision (DPI)</h3>
+            </div>
+
+            {/* Coax-style Toggle Bar */}
+            <div style={{
+              display: 'flex',
+              backgroundColor: 'var(--bg-secondary)',
+              borderRadius: 'var(--radius-md)',
+              padding: '0.25rem',
+              border: '1px solid var(--border-color)',
+              marginBottom: '1rem'
+            }}>
+              {[50, 70, 90].map((val) => (
+                <button
+                  key={val}
+                  onClick={() => setDpi(val)}
+                  style={{
+                    flex: 1, padding: '0.6rem', border: 'none', borderRadius: 'var(--radius-sm)',
+                    fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer',
+                    backgroundColor: dpi === val ? 'var(--accent-primary)' : 'transparent',
+                    color: dpi === val ? '#ffffff' : 'var(--text-secondary)',
+                    boxShadow: dpi === val ? 'var(--shadow-md)' : 'none',
+                    transition: 'all 0.2s ease',
+                  }}
+                >
+                  {val} DPI
+                </button>
+              ))}
+            </div>
+
+            {/* Dynamic Description Box (Coax Style) */}
+            <motion.div
+              layout
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              transition={{ duration: 0.3 }}
+              style={{
+                padding: '0.75rem 1rem',
+                backgroundColor: dpi === 50 ? 'rgba(16,185,129,0.08)' : dpi === 70 ? 'rgba(79,70,229,0.08)' : 'rgba(245,158,11,0.08)',
+                border: `1px solid ${dpi === 50 ? 'rgba(16,185,129,0.25)' : dpi === 70 ? 'rgba(79,70,229,0.25)' : 'rgba(245,158,11,0.3)'}`,
+                borderRadius: 'var(--radius-sm)',
+                overflow: 'hidden'
+              }}
+            >
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={dpi}
+                  initial={{ opacity: 0, x: -5 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 5 }} transition={{ duration: 0.2 }}
+                  style={{ fontSize: '0.82rem', lineHeight: 1.5, color: 'var(--text-secondary)', display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}
+                >
+                  <Info size={15} style={{ flexShrink: 0, marginTop: '2px', color: 'var(--accent-primary)' }} />
+                  <span>
+                    {dpi === 50 && <><strong style={{ color: '#059669' }}>Small map:</strong> 50 DPI is ideal for standard fiber maps. It is highly recommended for optimal distance calculations between splice cans.</>}
+                    {dpi === 70 && <><strong style={{ color: 'var(--accent-primary)' }}>Medium map:</strong> 70 DPI provides higher resolution for maps with denser symbol clusters or overlapping callouts.</>}
+                    {dpi === 90 && <><strong style={{ color: '#b45309' }}>Large map:</strong> 90 DPI is best for complex, high-density maps requiring maximum precision for distinct symbol separation.</>}
+                  </span>
+                </motion.div>
+              </AnimatePresence>
+            </motion.div>
+
+            {/* MUX Location Callout Toggle */}
+            <div style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-color)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
+                <h4 style={{ fontWeight: 600, margin: 0, fontSize: '0.9rem', color: 'var(--text-primary)' }}>Include MUX Location Callout?</h4>
               </div>
-              
-              {/* Coax-style Toggle Bar */}
-              <div style={{ 
-                display: 'flex', 
-                backgroundColor: 'var(--bg-secondary)', 
-                borderRadius: 'var(--radius-md)', 
-                padding: '0.25rem', 
+              <div style={{
+                display: 'flex',
+                backgroundColor: 'var(--bg-secondary)',
+                borderRadius: 'var(--radius-md)',
+                padding: '0.25rem',
                 border: '1px solid var(--border-color)',
-                marginBottom: '1rem' 
               }}>
-                {[50, 70, 90].map((val) => (
+                {[{ label: 'Yes', val: true }, { label: 'No', val: false }].map(({ label, val }) => (
                   <button
-                    key={val}
-                    onClick={() => setDpi(val)}
+                    key={label}
+                    onClick={() => setIncludeMux(val)}
                     style={{
-                      flex: 1, padding: '0.6rem', border: 'none', borderRadius: 'var(--radius-sm)',
+                      flex: 1, padding: '0.55rem', border: 'none',
+                      borderRadius: 'var(--radius-sm)',
                       fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer',
-                      backgroundColor: dpi === val ? 'var(--accent-primary)' : 'transparent',
-                      color: dpi === val ? '#ffffff' : 'var(--text-secondary)',
-                      boxShadow: dpi === val ? 'var(--shadow-md)' : 'none',
+                      backgroundColor: includeMux === val
+                        ? (val ? 'var(--accent-primary)' : '#ef4444')
+                        : 'transparent',
+                      color: includeMux === val ? '#ffffff' : 'var(--text-secondary)',
+                      boxShadow: includeMux === val ? 'var(--shadow-md)' : 'none',
                       transition: 'all 0.2s ease',
                     }}
                   >
-                    {val} DPI
+                    {label}
                   </button>
                 ))}
               </div>
-
-              {/* Dynamic Description Box (Coax Style) */}
-              <motion.div 
-                layout 
-                initial={{ opacity: 0, height: 0 }} 
-                animate={{ opacity: 1, height: 'auto' }} 
-                transition={{ duration: 0.3 }}
-                style={{ 
-                  padding: '0.75rem 1rem', 
-                  backgroundColor: dpi === 50 ? 'rgba(16,185,129,0.08)' : dpi === 70 ? 'rgba(79,70,229,0.08)' : 'rgba(245,158,11,0.08)',
-                  border: `1px solid ${dpi === 50 ? 'rgba(16,185,129,0.25)' : dpi === 70 ? 'rgba(79,70,229,0.25)' : 'rgba(245,158,11,0.3)'}`,
-                  borderRadius: 'var(--radius-sm)', 
-                  overflow: 'hidden' 
-                }}
-              >
-                 <AnimatePresence mode="wait">
-                    <motion.div 
-                      key={dpi} 
-                      initial={{ opacity: 0, x: -5 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 5 }} transition={{ duration: 0.2 }}
-                      style={{ fontSize: '0.82rem', lineHeight: 1.5, color: 'var(--text-secondary)', display: 'flex', alignItems: 'flex-start', gap: '0.6rem' }}
-                    >
-                      <Info size={15} style={{ flexShrink: 0, marginTop: '2px', color: 'var(--accent-primary)' }} />
-                      <span>
-                        {dpi === 50 && <><strong style={{ color: '#059669' }}>Small map:</strong> 50 DPI is ideal for standard fiber maps. It is highly recommended for optimal distance calculations between splice cans.</>}
-                        {dpi === 70 && <><strong style={{ color: 'var(--accent-primary)' }}>Medium map:</strong> 70 DPI provides higher resolution for maps with denser symbol clusters or overlapping callouts.</>}
-                        {dpi === 90 && <><strong style={{ color: '#b45309' }}>Large map:</strong> 90 DPI is best for complex, high-density maps requiring maximum precision for distinct symbol separation.</>}
-                      </span>
-                    </motion.div>
-                 </AnimatePresence>
-              </motion.div>
-
-              {/* MUX Location Callout Toggle */}
-              <div style={{ marginTop: '1.25rem', paddingTop: '1.25rem', borderTop: '1px solid var(--border-color)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.75rem' }}>
-                  <h4 style={{ fontWeight: 600, margin: 0, fontSize: '0.9rem', color: 'var(--text-primary)' }}>Include MUX Location Callout?</h4>
-                </div>
-                <div style={{
-                  display: 'flex',
-                  backgroundColor: 'var(--bg-secondary)',
-                  borderRadius: 'var(--radius-md)',
-                  padding: '0.25rem',
-                  border: '1px solid var(--border-color)',
-                }}>
-                  {[{ label: 'Yes', val: true }, { label: 'No', val: false }].map(({ label, val }) => (
-                    <button
-                      key={label}
-                      onClick={() => setIncludeMux(val)}
-                      style={{
-                        flex: 1, padding: '0.55rem', border: 'none',
-                        borderRadius: 'var(--radius-sm)',
-                        fontWeight: 700, fontSize: '0.875rem', cursor: 'pointer',
-                        backgroundColor: includeMux === val
-                          ? (val ? 'var(--accent-primary)' : '#ef4444')
-                          : 'transparent',
-                        color: includeMux === val ? '#ffffff' : 'var(--text-secondary)',
-                        boxShadow: includeMux === val ? 'var(--shadow-md)' : 'none',
-                        transition: 'all 0.2s ease',
-                      }}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-                <div style={{
-                  marginTop: '0.6rem',
-                  fontSize: '0.78rem',
-                  color: includeMux ? 'var(--accent-primary)' : '#ef4444',
-                  fontWeight: 500,
-                  padding: '0.5rem 0.75rem',
-                  backgroundColor: includeMux ? 'rgba(79,70,229,0.07)' : 'rgba(239,68,68,0.07)',
-                  borderRadius: 'var(--radius-sm)',
-                  border: `1px solid ${includeMux ? 'rgba(79,70,229,0.2)' : 'rgba(239,68,68,0.2)'}`,
-                }}>
-                  {includeMux
-                    ? '✅ MUX LOCATION callout will appear on the annotated PDF.'
-                    : '🚫 MUX LOCATION callout will be excluded from the final PDF.'}
-                </div>
+              <div style={{
+                marginTop: '0.6rem',
+                fontSize: '0.78rem',
+                color: includeMux ? 'var(--accent-primary)' : '#ef4444',
+                fontWeight: 500,
+                padding: '0.5rem 0.75rem',
+                backgroundColor: includeMux ? 'rgba(79,70,229,0.07)' : 'rgba(239,68,68,0.07)',
+                borderRadius: 'var(--radius-sm)',
+                border: `1px solid ${includeMux ? 'rgba(79,70,229,0.2)' : 'rgba(239,68,68,0.2)'}`,
+              }}>
+                {includeMux
+                  ? '✅ MUX LOCATION callout will appear on the annotated PDF.'
+                  : '🚫 MUX LOCATION callout will be excluded from the final PDF.'}
               </div>
-            </Card>
+            </div>
+          </Card>
 
           {/* Map PDF Upload */}
           <Card style={{ padding: '2rem', flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -306,7 +306,7 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
                   <FileText size={42} style={{ color: 'var(--accent-primary)' }} />
                   <div style={{ fontWeight: 600, fontSize: '1rem' }}>{pdfFile.name}</div>
                   <div style={{ fontSize: '0.85rem', color: 'var(--success)', display: 'flex', alignItems: 'center', gap: 4 }}>
-                     <CheckCircle size={14} /> Ready for analysis
+                    <CheckCircle size={14} /> Ready for analysis
                   </div>
                 </>
               ) : (
@@ -325,9 +325,9 @@ export const FiberMapSection = ({ fields = {}, onFieldChange }) => {
 
       {/* Footer Actions */}
       <motion.div variants={itemVariants} style={{ display: 'flex', justifyContent: 'flex-end', marginTop: '1rem', paddingTop: '2rem', borderTop: '1px solid var(--border-color)' }}>
-        <Button 
-          size="lg" 
-          style={{ gap: '0.5rem', padding: '0.85rem 3rem' }} 
+        <Button
+          size="lg"
+          style={{ gap: '0.5rem', padding: '0.85rem 3rem' }}
           disabled={!pdfFile || isAnalysing}
           onClick={handleStartAnalysis}
         >
